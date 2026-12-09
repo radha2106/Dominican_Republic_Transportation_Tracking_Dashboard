@@ -1,0 +1,28 @@
+DEFINE
+    MEASURE '_medidas'[total_ganancias] = SUM(main_table[total_ganancias])
+
+    MEASURE '_medidas'[ap_label] = "cambio a año actual: "
+
+    MEASURE '_medidas'[total_pasajeros] = SUM(main_table[total_pasajeros])
+
+    MEASURE '_medidas'[subtitle] = "Periodo actualizado desde "&FORMAT(MIN('calendar'[dates]), "MMMM YYYY","es-ES")&" hasta "&FORMAT(MAX('calendar'[dates]), "MMMM YYYY","es-ES")
+
+    MEASURE '_medidas'[past_month_color] = VAR _mes_actual = MONTH(MAX('calendar'[dates]))
+VAR _mes_pasado = CALCULATE([total_ganancias],PREVIOUSMONTH('calendar'[dates]))
+RETURN
+SWITCH(TRUE(),
+_mes_actual = 1,"#E8E9E9",
+[total_ganancias]> _mes_pasado ,"#0A8A74", -- verde
+[total_ganancias]< _mes_pasado ,"#A76A6E") -- rojo
+
+    MEASURE '_medidas'[avg_ganancias] = AVERAGE(main_table[total_ganancias])
+
+    MEASURE '_medidas'[avg_pasajeros] = AVERAGE(main_table[total_pasajeros])
+
+    MEASURE '_medidas'[ap_ganancias] = udf_last_year_result([total_ganancias])
+
+    MEASURE '_medidas'[ap_pasajeros] = udf_last_year_result([total_pasajeros])
+
+    MEASURE '_medidas'[ap_avg_ganancias] = udf_last_year_result([avg_ganancias])
+
+    MEASURE '_medidas'[ap_avg_pasajeros] = udf_last_year_result([avg_pasajeros])
